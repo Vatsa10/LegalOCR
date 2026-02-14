@@ -1,0 +1,34 @@
+# FastAPI
+FastAPI
+uvicorn[standard]
+python-multipart
+
+# OCR & Document Processing
+paddleocr
+paddlepaddle
+layoutparser[effdet]
+opencv-python-headless
+Pillow
+
+# PDF Processing
+pymupdf
+pdfplumber
+camelot-py[cv]
+
+# Elasticsearch
+elasticsearch
+
+# Data Models
+pydantic
+pydantic-settings
+
+# Utilities
+python-dotenv
+aiofiles
+python-magic
+
+# NLP for key-value extraction
+spacy
+
+# Logging
+structlog

@@ -1,0 +1,371 @@
+{
+    "info": {
+        "name": "LegalOCR",
+        "description": "High-accuracy document AI parser with OCR, table extraction, key-value extraction, and 22+ Indian language support.\n\n**Main Endpoint:** POST /parse - Upload file → Get complete parsed output",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "🏥 Health Check",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/health",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "health"
+                    ]
+                },
+                "description": "Check API and Elasticsearch health status"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('API is healthy', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "    var jsonData = pm.response.json();",
+                            "    pm.expect(jsonData.status).to.be.oneOf(['healthy', 'degraded']);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "🔥 Parse Document (Main API)",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "file",
+                            "type": "file",
+                            "src": "",
+                            "description": "PDF, PNG, JPG, TIFF, or BMP file"
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/parse?language=en&chunking_strategy=semantic&include_raw_text=true&include_chunks=true&store_in_elasticsearch=false",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "parse"
+                    ],
+                    "query": [
+                        {
+                            "key": "language",
+                            "value": "en",
+                            "description": "OCR language: en, hi, bn, te, mr, ta, gu, kn, ml, pa, ur, ne"
+                        },
+                        {
+                            "key": "chunking_strategy",
+                            "value": "semantic",
+                            "description": "semantic, fixed, or layout"
+                        },
+                        {
+                            "key": "include_raw_text",
+                            "value": "true",
+                            "description": "Include full extracted text"
+                        },
+                        {
+                            "key": "include_chunks",
+                            "value": "true",
+                            "description": "Include chunks with linkage"
+                        },
+                        {
+                            "key": "store_in_elasticsearch",
+                            "value": "false",
+                            "description": "Store for later search"
+                        }
+                    ]
+                },
+                "description": "🔥 MAIN API: Upload a document and get complete parsed output.\n\n**Returns:**\n- OCR text\n- Key-value pairs (name, date, case number, etc.)\n- Tables\n- Embedded data (links, emails, phones, annotations)\n- Smart chunks with bidirectional linkage\n\n**Supports 22+ Indian languages!**"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Document parsed successfully', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "    var jsonData = pm.response.json();",
+                            "    pm.expect(jsonData.status).to.eql('success');",
+                            "});",
+                            "",
+                            "pm.test('Has all expected sections', function () {",
+                            "    var jsonData = pm.response.json();",
+                            "    pm.expect(jsonData).to.have.property('key_value_pairs');",
+                            "    pm.expect(jsonData).to.have.property('tables');",
+                            "    pm.expect(jsonData).to.have.property('embedded_data');",
+                            "    pm.expect(jsonData).to.have.property('chunks');",
+                            "    pm.expect(jsonData).to.have.property('extraction_summary');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "🇮🇳 Parse Hindi Document",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "file",
+                            "type": "file",
+                            "src": ""
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/parse?language=hi&chunking_strategy=semantic",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "parse"
+                    ],
+                    "query": [
+                        {
+                            "key": "language",
+                            "value": "hi"
+                        },
+                        {
+                            "key": "chunking_strategy",
+                            "value": "semantic"
+                        }
+                    ]
+                },
+                "description": "Parse Hindi document with Devanagari script OCR"
+            }
+        },
+        {
+            "name": "🇮🇳 Parse Bengali Document",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "file",
+                            "type": "file",
+                            "src": ""
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/parse?language=bn&chunking_strategy=semantic",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "parse"
+                    ],
+                    "query": [
+                        {
+                            "key": "language",
+                            "value": "bn"
+                        },
+                        {
+                            "key": "chunking_strategy",
+                            "value": "semantic"
+                        }
+                    ]
+                },
+                "description": "Parse Bengali document with Bengali script OCR"
+            }
+        },
+        {
+            "name": "🇮🇳 Parse Tamil Document",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "file",
+                            "type": "file",
+                            "src": ""
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/parse?language=ta&chunking_strategy=semantic",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "parse"
+                    ],
+                    "query": [
+                        {
+                            "key": "language",
+                            "value": "ta"
+                        },
+                        {
+                            "key": "chunking_strategy",
+                            "value": "semantic"
+                        }
+                    ]
+                },
+                "description": "Parse Tamil document with Tamil script OCR"
+            }
+        },
+        {
+            "name": "📊 Parse with Fixed Chunking",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "file",
+                            "type": "file",
+                            "src": ""
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/parse?language=en&chunking_strategy=fixed",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "parse"
+                    ],
+                    "query": [
+                        {
+                            "key": "language",
+                            "value": "en"
+                        },
+                        {
+                            "key": "chunking_strategy",
+                            "value": "fixed"
+                        }
+                    ]
+                },
+                "description": "Parse with fixed-size chunks (512 tokens, 10% overlap)"
+            }
+        },
+        {
+            "name": "💾 Parse & Store in Elasticsearch",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "file",
+                            "type": "file",
+                            "src": ""
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/parse?language=en&store_in_elasticsearch=true",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "parse"
+                    ],
+                    "query": [
+                        {
+                            "key": "language",
+                            "value": "en"
+                        },
+                        {
+                            "key": "store_in_elasticsearch",
+                            "value": "true"
+                        }
+                    ]
+                },
+                "description": "Parse document AND store in Elasticsearch for later search"
+            }
+        },
+        {
+            "name": "🔍 Search Documents",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"query\": \"petitioner\",\n    \"page\": 1,\n    \"size\": 10\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/search",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "search"
+                    ]
+                },
+                "description": "Full-text search across stored documents.\n\nNote: Documents must be parsed with store_in_elasticsearch=true"
+            }
+        },
+        {
+            "name": "🌐 Get Supported Languages",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/languages",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "languages"
+                    ]
+                },
+                "description": "Get list of all 22+ supported Indian languages"
+            }
+        }
+    ]
+}
